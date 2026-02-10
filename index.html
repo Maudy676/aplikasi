@@ -1,0 +1,69 @@
+import language_tool_python
+import spacy
+
+# PERAN INFORMATIKA: Inisialisasi Tooling
+# language_tool_python adalah wrapper API untuk LanguageTool
+# spacy digunakan untuk NLP yang lebih dalam (POS Tagging, Dependency Parsing)
+
+class GCheckEngine:
+    def __init__(self):
+        print("G-Check: Menyiapkan mesin Informatika & Linguistik...")
+        self.tool = language_tool_python.LanguageTool('en-US')
+        self.nlp = spacy.load("en_core_web_sm")
+
+    def analyze_text(self, text):
+        # 1. PERAN INFORMATIKA: Pemrosesan String & Tokenisasi
+        doc = self.nlp(text)
+        
+        # 2. PERAN BAHASA INGGRIS: Deteksi Kesalahan
+        matches = self.tool.check(text)
+        
+        results = []
+        
+        for match in matches:
+            # Mengklasifikasikan jenis error (Informatika: Logika Percabangan)
+            error_type = "Grammar"
+            if match.ruleId.startswith('MORF'):
+                error_type = "Morphology"
+            elif match.ruleId.startswith('SPELL'):
+                error_type = "Spelling"
+            
+            # (Informatika: Manajemen Output)
+            error_info = {
+                "message": match.message,
+                "context": match.context,
+                "suggestions": match.suggestions[:3],
+                "type": error_type,
+                "offset": match.offset,
+                "length": match.errorLength
+            }
+            results.append(error_info)
+            
+        return results
+
+    def get_sentence_structure(self, text):
+        # Menggunakan SpaCy untuk membedah kalimat (Peran Bahasa Inggris)
+        doc = self.nlp(text)
+        structure = []
+        for token in doc:
+            structure.append({
+                "word": token.text,
+                "pos": token.pos_, # Part of Speech (Verb, Noun, etc)
+                "dep": token.dep_  # Dependency (Subject, Object, etc)
+            })
+        return structure
+
+# Contoh Penggunaan
+if __name__ == "__main__":
+    engine = GCheckEngine()
+    test_sentence = "He go to school yesterday."
+    
+    # Deteksi Error
+    errors = engine.analyze_text(test_sentence)
+    
+    print(f"\nKalimat: {test_sentence}")
+    print("-" * 30)
+    for i, err in enumerate(errors, 1):
+        print(f"Error {i}: {err['message']}")
+        print(f"Saran: {', '.join(err['suggestions'])}")
+        print("-" * 10)
